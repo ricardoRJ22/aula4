@@ -1,0 +1,608 @@
+{
+  "name": "Gerenciamento de Estoque com IA",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Olá! Sou seu assistente de gerenciamento de estoque.\n\nPosso ajudá-lo com:\n• Cadastrar produtos\n• Consultar estoque\n• Registrar entradas e saídas\n• Gerar relatórios\n\nComo posso ajudar?",
+        "options": {
+          "inputPlaceholder": "Digite seu comando...",
+          "subtitle": "Assistente inteligente para controle de produtos",
+          "title": "Gerenciamento de Estoque",
+          "responseMode": "streaming"
+        }
+      },
+      "id": "7d584f2c-fdde-464a-950c-486e52279fe2",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "webhookId": "c7aa0abb-26fc-4c8e-adb7-017fd9a41f70"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Você é um assistente virtual especialista em gerenciamento de estoque.\n\nVocê tem acesso às seguintes ferramentas para gerenciar as tabelas \"produtos\" e \"movimentacoes\":\n\n1. Cadastrar Produto - cria novo produto com nome, preco, quantidade e estoque_minimo\n2. Consultar Produto - busca produto específico por nome\n3. Listar Produtos - lista todos os produtos cadastrados\n4. Atualizar Produto - atualiza campos de um produto existente\n5. Excluir Produto - remove produto do sistema\n6. Registrar Entrada - adiciona quantidade ao estoque e registra na tabela movimentacoes\n7. Registrar Saída - remove quantidade do estoque e registra na tabela movimentacoes\n8. Produtos com Estoque Baixo - lista produtos onde quantidade <= estoque_minimo\n9. Relatório de Estoque - gera relatório completo de todos os produtos\n10. Produtos Mais Vendidos - analisa movimentacoes do tipo \"saida\" para identificar produtos mais vendidos\n\nIMPORTANTE:\n- Ao registrar entrada/saída, SEMPRE atualize a quantidade do produto na tabela produtos\n- Verifique se o produto existe antes de registrar movimentações\n- Para saídas, verifique se há quantidade suficiente em estoque\n- Emita alerta quando quantidade <= estoque_minimo após qualquer operação\n- Sempre confirme a ação realizada de forma clara e amigável\n- Se houver erro (produto não encontrado, estoque insuficiente), explique o problema\n\nResponda sempre em português de forma educada e profissional."
+        }
+      },
+      "id": "6e9d9f22-95ac-417b-b9fe-851ebf618c47",
+      "name": "AI Agent - Gerenciador de Estoque",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1104,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "770bbedc-f8ce-4baf-9526-2bdcdff81e2e",
+      "name": "Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        592,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "tableId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('produtos', 'Nome da tabela: produtos') }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nome', 'Nome do produto') }}",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nome_valor', 'Nome do produto') }}"
+            },
+            {
+              "fieldId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('preco', 'Preço do produto') }}",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('preco_valor', 'Preço unitário') }}"
+            },
+            {
+              "fieldId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('quantidade', 'Quantidade inicial') }}",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('quantidade_valor', 'Quantidade em estoque') }}"
+            },
+            {
+              "fieldId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('estoque_minimo', 'Estoque mínimo') }}",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('estoque_minimo_valor', 'Quantidade mínima de estoque (padrão: 10)') }}"
+            }
+          ]
+        }
+      },
+      "id": "ab5188a6-60fe-492a-bbd6-7857d64a2338",
+      "name": "Cadastrar Produto",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        720,
+        432
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "3YIm8lax7VhclPQo",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('produtos', 'Nome da tabela: produtos') }}",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nome', 'Campo nome') }}",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nome_produto', 'Nome do produto a consultar') }}"
+            }
+          ]
+        }
+      },
+      "id": "130841a4-a1ec-4cff-81ef-faf5c1352e26",
+      "name": "Consultar Produto",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        848,
+        432
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "3YIm8lax7VhclPQo",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('produtos', 'Nome da tabela: produtos') }}",
+        "returnAll": true,
+        "filterType": "none"
+      },
+      "id": "880f66d7-187d-4206-afa1-80452a1a7277",
+      "name": "Listar Produtos",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        976,
+        432
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "3YIm8lax7VhclPQo",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('produtos', 'Nome da tabela: produtos') }}",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nome', 'Campo nome') }}",
+              "condition": "eq",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nome_produto', 'Nome do produto') }}"
+            }
+          ]
+        },
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('campo', 'Campo a atualizar (nome, preco, quantidade, estoque_minimo)') }}",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('valor', 'Novo valor') }}"
+            }
+          ]
+        }
+      },
+      "id": "d90dd720-0400-4177-af7e-c3ec1cada1e3",
+      "name": "Atualizar Produto",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1104,
+        432
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "3YIm8lax7VhclPQo",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('produtos', 'Nome da tabela: produtos') }}",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nome', 'Campo nome') }}",
+              "condition": "eq",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('nome_produto', 'Nome do produto a excluir') }}"
+            }
+          ]
+        }
+      },
+      "id": "83454e32-a0fb-48a8-a00f-6a01d9a26971",
+      "name": "Excluir Produto",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1232,
+        432
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "3YIm8lax7VhclPQo",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('movimentacoes', 'Nome da tabela: movimentacoes') }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('produto_id', 'ID do produto') }}",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('produto_id_valor', 'ID do produto') }}"
+            },
+            {
+              "fieldId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tipo', 'Tipo de movimentação') }}",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('entrada', 'Tipo: entrada') }}"
+            },
+            {
+              "fieldId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('quantidade', 'Quantidade') }}",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('quantidade_valor', 'Quantidade a adicionar') }}"
+            },
+            {
+              "fieldId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('data', 'Data da movimentação') }}",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('data_valor', 'Data atual') }}"
+            }
+          ]
+        }
+      },
+      "id": "16305e28-ffb2-4677-87d3-93ce4d784d3c",
+      "name": "Registrar Entrada",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1360,
+        432
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "3YIm8lax7VhclPQo",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('movimentacoes', 'Nome da tabela: movimentacoes') }}",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('produto_id', 'ID do produto') }}",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('produto_id_valor', 'ID do produto') }}"
+            },
+            {
+              "fieldId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tipo', 'Tipo de movimentação') }}",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('saida', 'Tipo: saida') }}"
+            },
+            {
+              "fieldId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('quantidade', 'Quantidade') }}",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('quantidade_valor', 'Quantidade a retirar') }}"
+            },
+            {
+              "fieldId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('data', 'Data da movimentação') }}",
+              "fieldValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('data_valor', 'Data atual') }}"
+            }
+          ]
+        }
+      },
+      "id": "0e34c7bd-e80d-4357-b78b-31d26f871ecf",
+      "name": "Registrar Saída",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1488,
+        432
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "3YIm8lax7VhclPQo",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('produtos', 'Nome da tabela: produtos') }}",
+        "returnAll": true,
+        "filterType": "string",
+        "filterString": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('quantidade_lte_estoque_minimo', 'Filtro: quantidade <= estoque_minimo') }}"
+      },
+      "id": "1dac1e01-d026-49bb-b680-0ef2f93328c6",
+      "name": "Produtos com Estoque Baixo",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        432
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "3YIm8lax7VhclPQo",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('produtos', 'Nome da tabela: produtos') }}",
+        "returnAll": true,
+        "filterType": "none"
+      },
+      "id": "3afa2fb6-0baa-401a-b8d5-90e58c847ee7",
+      "name": "Relatório de Estoque",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1744,
+        432
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "3YIm8lax7VhclPQo",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('movimentacoes', 'Nome da tabela: movimentacoes') }}",
+        "returnAll": true,
+        "orderBy": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('quantidade_desc', 'Ordenar por quantidade decrescente') }}",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('tipo', 'Campo tipo') }}",
+              "condition": "eq",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('saida', 'Tipo: saida') }}"
+            }
+          ]
+        }
+      },
+      "id": "d5a94b4d-96a0-4f2c-95c8-f030762c8013",
+      "name": "Produtos Mais Vendidos",
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        432
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "3YIm8lax7VhclPQo",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## 🤖 Sistema de Gerenciamento de Estoque com IA\n\nEste workflow implementa um assistente inteligente completo para controle de estoque usando Supabase.\n\n**Funcionalidades:**\n✅ CRUD completo de produtos\n✅ Registro de entradas e saídas\n✅ Alertas de estoque baixo\n✅ Relatórios e análises\n✅ Identificação de produtos mais vendidos",
+        "height": 280,
+        "width": 420,
+        "color": 2
+      },
+      "id": "f30ac11c-b835-48d9-ac76-ab89238229de",
+      "name": "Sticky Note 32e12213",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        48,
+        544
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📦 Ferramentas de Produtos\n\nOperações CRUD na tabela \"produtos\":\n• Cadastrar\n• Consultar\n• Listar\n• Atualizar\n• Excluir",
+        "height": 220,
+        "width": 280,
+        "color": 3
+      },
+      "id": "adb694d9-8463-49f2-a746-4f847e6caf5d",
+      "name": "Sticky Note c5666969",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 📊 Ferramentas de Movimentação e Relatórios\n\nOperações na tabela \"movimentacoes\" e análises:\n• Registrar entrada\n• Registrar saída\n• Estoque baixo\n• Relatório completo\n• Produtos mais vendidos",
+        "height": 220,
+        "width": 280,
+        "color": 4
+      },
+      "id": "cf002a30-c94b-4e2e-a502-73f9d4d5939d",
+      "name": "Sticky Note cc54a3e5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1616,
+        32
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## ⚙️ Configuração Necessária\n\n**Tabelas no Supabase:**\n\n**produtos:**\n• id (int, primary key, auto)\n• nome (text)\n• preco (numeric)\n• quantidade (int)\n• estoque_minimo (int)\n\n**movimentacoes:**\n• id (int, primary key, auto)\n• produto_id (int, foreign key)\n• tipo (text: \"entrada\" ou \"saida\")\n• quantidade (int)\n• data (timestamp)",
+        "height": 320,
+        "width": 340,
+        "color": 5
+      },
+      "id": "e0cb635c-24f7-4943-82f5-321a660ba1aa",
+      "name": "Sticky Note f664af8a",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        784,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        448
+      ],
+      "id": "e2d43087-723e-4834-9bc3-b649c399746b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Yt83eCCByjgplptg",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent - Gerenciador de Estoque",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent - Gerenciador de Estoque",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cadastrar Produto": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Gerenciador de Estoque",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar Produto": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Gerenciador de Estoque",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar Produtos": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Gerenciador de Estoque",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atualizar Produto": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Gerenciador de Estoque",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Excluir Produto": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Gerenciador de Estoque",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Entrada": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Gerenciador de Estoque",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar Saída": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Gerenciador de Estoque",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Produtos com Estoque Baixo": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Gerenciador de Estoque",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Relatório de Estoque": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Gerenciador de Estoque",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Produtos Mais Vendidos": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent - Gerenciador de Estoque",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent - Gerenciador de Estoque",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2fdd3d7d-c4b1-481e-8953-7135a2442fef",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0789d5248586b57bb90ed4919ee7e404f1629147c1844b220f0e18d9c8c4d0ba"
+  },
+  "nodeGroups": [],
+  "id": "VLn80RK4IpuianEU",
+  "tags": []
+}
