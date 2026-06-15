@@ -1,0 +1,18 @@
+-- Tabela de Produtos
+CREATE TABLE produtos (
+    id SERIAL PRIMARY KEY,
+    nome VARCHAR(255) NOT NULL,
+    quantidade INT DEFAULT 0,
+    preco DECIMAL(10, 2) NOT NULL,
+    estoque_minimo INT DEFAULT 10,
+    data_criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tabela de Movimentações (Entradas e Saídas)
+CREATE TABLE movimentacoes (
+    id SERIAL PRIMARY KEY,
+    produto_id INT REFERENCES produtos(id) ON DELETE CASCADE,
+    tipo VARCHAR(10) CHECK (tipo IN ('ENTRADA', 'SAIDA')),
+    quantidade INT NOT NULL,
+    data_movimentacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
